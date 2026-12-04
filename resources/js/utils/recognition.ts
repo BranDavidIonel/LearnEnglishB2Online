@@ -28,7 +28,8 @@ interface Recognizer {
     /** The recogniser has opened the microphone and listens. */
     onstart: (() => void) | null;
     onend: (() => void) | null;
-    start(): void;
+    /** Newer Chrome takes an audio track to recognise instead of the microphone. */
+    start(track?: MediaStreamTrack): void;
     stop(): void;
     abort(): void;
 }
@@ -836,5 +837,199 @@ export function transcribe(): Transcribing {
 
             return [...done, current].filter(Boolean).join(' ').trim();
         },
+    };
+}
+
+// ---------- a transcript of a saved recording ----------
+
+/**
+ * True when this browser can recognise the words of an audio file: Chrome 135 and newer take
+ * an audio track instead of the microphone (an older one would listen to the microphone).
+ */
+export function canTranscribeFile(): boolean {
+    if (!recognizerClass() || typeof AudioContext === 'undefined') {
+        return false;
+    }
+
+    const chrome = /Chrome\/(\d+)/.exec(navigator.userAgent);
+
+    return !!chrome && Number(chrome[1]) >= 135;
+}
+
+export interface FileTranscription {
+    /** Everything heard; rejects with a MicError when the speech service cannot be used. */
+    done: Promise<string>;
+    /** Stops early: done then resolves with what was heard so far. */
+    stop: () => void;
+    /** Length of the audio in milliseconds (0 until it is decoded). */
+    durationMs: () => number;
+}
+
+/**
+ * Plays a recording (silently) into the speech recogniser and writes down its words. It takes as
+ * long as the recording. onProgress(ms) tells how far it has got.
+ */
+export function transcribeFile(
+    audio: Blob,
+    onProgress: (ms: number) => void = () => {},
+): FileTranscription {
+    const Recognition = recognizerClass();
+    const done: string[] = [];
+    let current = '';
+    let finished = false;
+    let stopNow = (): void => {};
+    let length = 0;
+
+    const result = (async (): Promise<string> => {
+        if (!Recognition) {
+            throw micError('service-not-allowed');
+        }
+
+        const ctx = new AudioContext();
+        const buffer = await ctx.decodeAudioData(await audio.arrayBuffer());
+        length = Math.round(buffer.duration * 1000);
+        const target = ctx.createMediaStreamDestination();
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(target);
+        const track = target.stream.getAudioTracks()[0];
+        let local = sttMode() === 'local';
+        let triedLocal = false;
+        let rec: Recognizer | null = null;
+        let failure: string | null = null;
+        let started = 0;
+
+        if (local && !(await localSpeechReady(Recognition, () => {}))) {
+            local = false;
+        }
+
+        return new Promise<string>((resolve, reject) => {
+            const tick = setInterval(() => {
+                if (started) {
+                    onProgress(
+                        Math.min(length, (ctx.currentTime - started) * 1000),
+                    );
+                }
+            }, 500);
+
+            const end = (): void => {
+                clearInterval(tick);
+                track.stop();
+                void ctx.close();
+                const text = [...done, current]
+                    .filter(Boolean)
+                    .join(' ')
+                    .trim();
+
+                if (!text && failure) {
+                    reject(micError(failure));
+                } else {
+                    resolve(text);
+                }
+            };
+
+            const run = (): void => {
+                if (finished) {
+                    end();
+
+                    return;
+                }
+
+                const r = new Recognition();
+                rec = r;
+                r.lang = 'en-US';
+                r.continuous = true;
+                r.interimResults = true;
+                r.maxAlternatives = 1;
+
+                if (local) {
+                    r.processLocally = true;
+                }
+
+                let err: string | null = null;
+                r.onresult = (e) => {
+                    current = Array.from(e.results, (x) =>
+                        x[0].transcript.trim(),
+                    )
+                        .filter(Boolean)
+                        .join(' ');
+                };
+                r.onerror = (e) => {
+                    err = e.error;
+                };
+                r.onend = async () => {
+                    if (current) {
+                        done.push(current);
+                        current = '';
+                    }
+
+                    if (err === 'network' && !local && !triedLocal) {
+                        triedLocal = true;
+                        local = await localSpeechReady(Recognition, () => {});
+                    }
+
+                    if (
+                        (err &&
+                            !['no-speech', 'aborted', 'network'].includes(
+                                err,
+                            )) ||
+                        (err === 'network' && !local)
+                    ) {
+                        failure = err;
+                        finished = true;
+                    }
+
+                    if (finished) {
+                        end();
+                    } else {
+                        setTimeout(run, 50);
+                    }
+                };
+
+                try {
+                    r.start(track);
+                } catch {
+                    failure = 'start-failed';
+                    finished = true;
+                    end();
+                }
+            };
+
+            // Once the audio has played, give the recogniser a moment for the last words.
+            source.onended = () => {
+                setTimeout(() => stopNow(), 1500);
+            };
+            stopNow = () => {
+                if (finished) {
+                    return;
+                }
+
+                finished = true;
+
+                try {
+                    source.stop();
+                } catch {
+                    // already over
+                }
+
+                try {
+                    rec?.stop();
+                } catch {
+                    end();
+                }
+            };
+
+            void ctx.resume().then(() => {
+                started = ctx.currentTime;
+                source.start();
+                run();
+            });
+        });
+    })();
+
+    return {
+        done: result,
+        stop: () => stopNow(),
+        durationMs: () => length,
     };
 }

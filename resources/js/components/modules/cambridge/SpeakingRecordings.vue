@@ -53,7 +53,42 @@
                     <summary>{{ $t('📝 What the app heard') }}</summary>
                     <p>{{ take.transcript }}</p>
                 </details>
+                <div
+                    v-if="transcribingKey === take.key"
+                    class="row wrap actions small"
+                >
+                    <span>
+                        📝 {{ $t('Writing down your words…') }}
+                        {{ clock(progress) }} /
+                        {{ clock(take.durationMs ?? total) }}
+                    </span>
+                    <button
+                        type="button"
+                        class="btn small"
+                        @click="fileTranscription?.stop()"
+                    >
+                        ⏹ {{ $t('Stop') }}
+                    </button>
+                </div>
                 <div class="row wrap actions">
+                    <button
+                        v-if="
+                            take.id !== null &&
+                            !take.transcript &&
+                            canTranscribeFile &&
+                            !transcribingKey
+                        "
+                        type="button"
+                        class="btn small success"
+                        :title="
+                            $t(
+                                'Plays the recording to the speech recognition and saves the words it hears. It takes as long as the recording.',
+                            )
+                        "
+                        @click="transcribeTake(take)"
+                    >
+                        📝 {{ $t('Transcribe') }}
+                    </button>
                     <button
                         v-if="take.unsaved && !take.unsaved.saving"
                         type="button"
@@ -120,7 +155,15 @@ import {
 import type { SpeakingTask } from '@/types';
 import { saveFile, toWav } from '@/utils/audio-file';
 import type { Transcribing } from '@/utils/recognition';
-import { canTranscribe, micError, transcribe } from '@/utils/recognition';
+import type { FileTranscription } from '@/utils/recognition';
+import {
+    canTranscribe,
+    canTranscribeFile,
+    isMicError,
+    micError,
+    transcribe,
+    transcribeFile,
+} from '@/utils/recognition';
 import type { RecordedAudio, Recording } from '@/utils/recording';
 import { startRecording } from '@/utils/recording';
 import { toast } from '@/utils/toast';
@@ -168,6 +211,12 @@ export default defineComponent({
             elapsed: 0,
             timer: undefined as ReturnType<typeof setInterval> | undefined,
             busy: '',
+            // The recording whose words are being written down, its progress and its length.
+            transcribingKey: '',
+            fileTranscription: null as FileTranscription | null,
+            progress: 0,
+            total: 0,
+            canTranscribeFile: canTranscribeFile(),
             alive: true,
             maxMs: MAX_MS,
         };
@@ -209,6 +258,8 @@ export default defineComponent({
         this.alive = false;
         // Leaving the part (another tab) ends the recording, which is still kept and saved.
         this.recording?.stop();
+        // A transcript being written ends too; what was heard so far is still saved.
+        this.fileTranscription?.stop();
         clearInterval(this.timer);
     },
 
@@ -365,6 +416,52 @@ export default defineComponent({
                     ),
                     'warn',
                 );
+            }
+        },
+
+        async transcribeTake(take: Take): Promise<void> {
+            this.transcribingKey = take.key;
+            this.progress = 0;
+            this.total = 0;
+
+            try {
+                const audio = await this.audioOf(take);
+                const job = transcribeFile(audio, (ms) => {
+                    this.progress = ms;
+                    this.total = job.durationMs();
+                });
+                this.fileTranscription = job;
+                const text = await job.done;
+
+                if (!text) {
+                    toast(
+                        this.$t(
+                            'No English words were recognised in this recording.',
+                        ),
+                        'warn',
+                    );
+
+                    return;
+                }
+
+                await this.store.setTranscript(
+                    take.id as number,
+                    text,
+                    job.durationMs(),
+                );
+                toast(this.$t('Transcript saved ✓'));
+            } catch (error) {
+                toast(
+                    isMicError(error)
+                        ? error.text
+                        : this.$t(
+                              'The words of this recording could not be written down.',
+                          ),
+                    'warn',
+                );
+            } finally {
+                this.transcribingKey = '';
+                this.fileTranscription = null;
             }
         },
 

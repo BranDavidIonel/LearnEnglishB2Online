@@ -87,5 +87,11 @@
     "the words are written down too": "se notează și cuvintele",
     "↻ Try saving again": "↻ Încearcă din nou să salvezi",
     "⚠ Not saved on the server yet": "⚠ Încă nesalvată pe server",
-    "📝 What the app heard": "📝 Ce a auzit aplicația"
+    "📝 What the app heard": "📝 Ce a auzit aplicația",
+    "Writing down your words…": "Se notează cuvintele…",
+    "Plays the recording to the speech recognition and saves the words it hears. It takes as long as the recording.": "Redă înregistrarea către recunoașterea vocală și salvează cuvintele auzite. Durează cât înregistrarea.",
+    "Transcribe": "Transcrie",
+    "No English words were recognised in this recording.": "Nu s-a recunoscut niciun cuvânt în engleză în această înregistrare.",
+    "Transcript saved ✓": "Transcriere salvată ✓",
+    "The words of this recording could not be written down.": "Cuvintele din această înregistrare nu au putut fi notate."
 }

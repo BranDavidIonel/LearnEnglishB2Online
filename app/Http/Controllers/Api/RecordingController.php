@@ -9,7 +9,6 @@ use App\Services\Content\ContentRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -46,23 +45,32 @@ class RecordingController extends Controller
         );
 
         // The file's own bytes must be audio (WebM, Ogg or MP4), whatever the browser called it.
-        abort_unless($this->isAudio((string) $request->file('audio')->getRealPath()), 422, __('The recording is not an audio file.'));
+        $file = (string) $request->file('audio')->getRealPath();
+        abort_unless(SpeakingRecording::isAudioFile($file), 422, __('The recording is not an audio file.'));
 
-        $ext = SpeakingRecording::TYPES[$data['mime']];
-        $path = $request->file('audio')->storeAs('recordings/'.$user->id, Str::uuid().'.'.$ext, SpeakingRecording::DISK);
-        abort_if($path === false, 500);
-
-        $recording = new SpeakingRecording([
-            'exam' => $exam,
-            'test' => $test,
-            'part' => (int) $data['part'],
-            'path' => $path,
-            'mime' => $data['mime'],
-            'size' => (int) $request->file('audio')->getSize(),
+        $recording = SpeakingRecording::keep($user, $exam, $test, (int) $data['part'], $file, $data['mime'], [
             'duration_ms' => $data['duration_ms'] ?? null,
-            'transcript' => trim((string) ($data['transcript'] ?? '')) ?: null,
+            'transcript' => $data['transcript'] ?? null,
         ]);
-        $recording->user()->associate($user);
+
+        return response()->json(['recording' => $recording->toPage()]);
+    }
+
+    /** The transcript written later ("Transcribe" on the page), replacing the one there was. */
+    public function update(Request $request, SpeakingRecording $recording): JsonResponse
+    {
+        $this->ensureOwner($request, $recording);
+        $data = $request->validate([
+            'transcript' => ['present', 'nullable', 'string', 'max:20000'],
+            'duration_ms' => ['nullable', 'integer', 'min:0', 'max:3600000'],
+        ]);
+
+        $recording->transcript = trim((string) $data['transcript']) ?: null;
+
+        if (isset($data['duration_ms']) && $recording->duration_ms === null) {
+            $recording->duration_ms = (int) $data['duration_ms'];
+        }
+
         $recording->save();
 
         return response()->json(['recording' => $recording->toPage()]);
@@ -106,16 +114,6 @@ class RecordingController extends Controller
         }
 
         abort(404);
-    }
-
-    /** The first bytes of a WebM / Matroska (EBML), Ogg or MP4 ("ftyp") file. */
-    private function isAudio(string $path): bool
-    {
-        $head = (string) @file_get_contents($path, false, null, 0, 12);
-
-        return str_starts_with($head, "\x1A\x45\xDF\xA3")
-            || str_starts_with($head, 'OggS')
-            || substr($head, 4, 4) === 'ftyp';
     }
 
     /** Someone else's recording is a 404, as if it did not exist. */

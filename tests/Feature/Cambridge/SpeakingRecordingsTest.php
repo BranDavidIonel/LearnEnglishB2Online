@@ -98,3 +98,39 @@ it('refuses a guest', function () {
 
     $this->post(route('api.cambridge.recordings.store', ['pet', 'pet-test1']))->assertUnauthorized();
 });
+
+it('saves a transcript written later, only for the owner', function () {
+    $id = sendRecording()->json('recording.id');
+
+    $this->patchJson(route('api.recordings.update', $id), ['transcript' => '  I live in Bucharest.  ', 'duration_ms' => 5000])
+        ->assertOk()->assertJsonPath('recording.transcript', 'I live in Bucharest.')
+        ->assertJsonPath('recording.durationMs', 83000);
+
+    $this->actingAs(User::factory()->create());
+    $this->patchJson(route('api.recordings.update', $id), ['transcript' => 'x'])->assertNotFound();
+    expect(SpeakingRecording::query()->findOrFail($id)->transcript)->toBe('I live in Bucharest.');
+});
+
+it('imports an audio file recorded elsewhere into a part', function () {
+    $file = tempnam(sys_get_temp_dir(), 'rec');
+    file_put_contents($file, webmFile()->getContent());
+
+    $this->artisan('recordings:import', [
+        'exam' => 'pet', 'test' => 'pet-test1', 'part' => 3, 'file' => $file,
+        '--email' => $this->user->email, '--duration' => '88.4', '--at' => '2026-11-29 16:15',
+    ])->assertSuccessful();
+
+    $recording = SpeakingRecording::query()->sole();
+    expect($recording->user_id)->toBe($this->user->id)
+        ->and($recording->part)->toBe(2)
+        ->and($recording->mime)->toBe('audio/webm')
+        ->and($recording->duration_ms)->toBe(88400)
+        ->and($recording->created_at->format('Y-m-d H:i'))->toBe('2026-11-29 16:15')
+        ->and($recording->transcript)->toBeNull();
+    Storage::disk(SpeakingRecording::DISK)->assertExists($recording->path);
+
+    $this->artisan('recordings:import', ['exam' => 'pet', 'test' => 'pet-test1', 'part' => 5, 'file' => $file, '--email' => $this->user->email])->assertFailed();
+    $this->artisan('recordings:import', ['exam' => 'pet', 'test' => 'pet-test1', 'part' => 1, 'file' => __FILE__, '--email' => $this->user->email])->assertFailed();
+    expect(SpeakingRecording::query()->count())->toBe(1);
+    unlink($file);
+});

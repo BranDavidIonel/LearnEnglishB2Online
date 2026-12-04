@@ -53,6 +53,7 @@ Route::prefix('api')->name('api.')->group(function () {
         ->middleware('throttle:30,1')
         ->name('cambridge.recordings.store');
     Route::get('recordings/{recording}/audio', [RecordingController::class, 'audio'])->whereNumber('recording')->name('recordings.audio');
+    Route::patch('recordings/{recording}', [RecordingController::class, 'update'])->whereNumber('recording')->name('recordings.update');
     Route::delete('recordings/{recording}', [RecordingController::class, 'destroy'])->whereNumber('recording')->name('recordings.destroy');
     Route::post('cambridge/{exam}/{test}/{paper}', [ActivityController::class, 'cambridge'])
         ->where(['exam' => '[a-z0-9]+', 'test' => '[a-z0-9-]+'])

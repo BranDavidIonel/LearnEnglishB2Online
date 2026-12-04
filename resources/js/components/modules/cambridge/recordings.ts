@@ -3,7 +3,7 @@
 // carries the questions, the transcript of the answer and what to assess.
 import { reactive } from 'vue';
 import { store as storeRoute } from '@/routes/api/cambridge/recordings';
-import { destroy } from '@/routes/api/recordings';
+import { destroy, update } from '@/routes/api/recordings';
 import type { SpeakingTask } from '@/types';
 import { send, upload } from '@/utils/http';
 import type { RecordedAudio } from '@/utils/recording';
@@ -245,6 +245,24 @@ export function recordingStore(
         },
 
         retry: push,
+
+        /** Saves the transcript written later for a recording ("Transcribe"). */
+        async setTranscript(
+            id: number,
+            transcript: string,
+            durationMs: number,
+        ): Promise<void> {
+            const answer = await send<{ recording: SavedRecording }>(
+                update(id),
+                {
+                    transcript,
+                    duration_ms: Math.round(durationMs) || null,
+                },
+            );
+            state.saved = state.saved.map((x) =>
+                x.id === id ? answer.recording : x,
+            );
+        },
 
         /** Deletes a recording from the server. */
         async remove(id: number): Promise<void> {
