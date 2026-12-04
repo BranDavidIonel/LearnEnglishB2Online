@@ -37,6 +37,7 @@ which they were added. No row is made for a learner until something changes.
 | `speaking_scores` | user + scenario | best `score` of a conversation (`a1-s01`) or role-play (`role-a1-u01`) (`speak.scen`) |
 | `cambridge_tests` | user + exam + test | `drafts` (JSON `{task: text}`) |
 | `cambridge_results` | test + paper | `result` (JSON as the page sent it: `{score, correct?, total?, parts?}`), `taken_on` (`cambridge`) |
+| `speaking_recordings` | user + exam + test (many per part) | the learner's recordings of the Speaking parts: `part` (from 0), `path` of the audio on the `local` disk (`recordings/{user}/{uuid}.webm`), `mime` (`audio/webm\|ogg\|mp4`), `size`, `duration_ms`, `transcript` (what speech recognition heard, may be empty). Not progress: not exported or imported, not cleared by a reset; deleting a row deletes its file |
 
 Models (`app/Models`) have the same names in the singular; `User` has a relation to each table
 (`profile`, `placement`, `dailyXp`, `snapshots`, `unitProgress`, `examResults`, `wordReviews`,
@@ -228,6 +229,9 @@ Word and verb functions take one item or a list (bulk: "mark all as known", sort
 | `gameRecord(game, value)` | `POST /api/games/{memory\|sprint\|spell}/record` `{value}` | `{record, records}` |
 | `recordCambridge(exam, test, paper, result)` | `POST /api/cambridge/{exam}/{test}/{paper}` `{score, correct?, total?, parts?}` | `{result, xp, readiness}` |
 | `saveCambridgeDraft(exam, test, task, text)` | `PUT /api/cambridge/{exam}/{test}/drafts` `{task, text}` | `{saved: true}` |
+| `recordingStore(…).add/retry` (`components/modules/cambridge/recordings.ts`) | `POST /api/cambridge/{exam}/{test}/recordings` multipart `{part, mime, audio, duration_ms?, transcript?}` (max 300 per learner; the bytes must be WebM, Ogg or MP4; PHP's `upload_max_filesize` decides the size, so the page records voice at 48 kbit/s, 4 minutes at most) | `{recording}` |
+| the `<audio>` player and the download | `GET /api/recordings/{id}/audio[?download=1]` | the file, with its type and name (`pet-test1-part1-….webm`); someone else's is a 404 |
+| `recordingStore(…).remove(id)` | `DELETE /api/recordings/{id}` | `{deleted: true}` |
 | `updateSettings(patch)` | `PATCH /api/settings` `{theme?, rate?, voice?, sound?}` | `{settings}` |
 | `setGoal(goal)` | `PUT /api/goal` `{goal: 20\|50\|100\|150}` | `{goal}` |
 | `setFlag(flag, value)` | `PUT /api/flags` `{flag, value}` | `{flags}` |

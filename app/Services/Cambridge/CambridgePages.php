@@ -3,6 +3,7 @@
 namespace App\Services\Cambridge;
 
 use App\Enums\CambridgePaper;
+use App\Models\SpeakingRecording;
 use App\Models\User;
 use App\Services\Content\ContentRepository;
 use App\Services\Progress\CambridgeService;
@@ -125,6 +126,30 @@ class CambridgePages
         return [
             ...$this->paper($exam, $test, CambridgePaper::Writing),
             'drafts' => $drafts,
+        ];
+    }
+
+    /**
+     * The Speaking paper, with every recording the learner kept of it, newest first.
+     *
+     * @param  array<string, mixed>  $exam
+     * @param  array<string, mixed>  $test
+     * @return array<string, mixed>
+     */
+    public function speaking(User $user, array $exam, array $test): array
+    {
+        $recordings = SpeakingRecording::query()
+            ->where('user_id', $user->id)
+            ->where('exam', $exam['id'])
+            ->where('test', $test['id'])
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (SpeakingRecording $recording): array => $recording->toPage())
+            ->all();
+
+        return [
+            ...$this->paper($exam, $test, CambridgePaper::Speaking),
+            'recordings' => $recordings,
         ];
     }
 

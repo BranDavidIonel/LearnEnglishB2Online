@@ -81,6 +81,34 @@ export async function read<T = unknown>(
     return body as T;
 }
 
+/**
+ * Sends a file (multipart form) and resolves with the JSON answer: the recordings of the
+ * Speaking parts. It goes out at once, is tried once, and shows no message of its own: the
+ * caller keeps the file and offers to try again. An expired session is handled as for a save.
+ */
+export async function upload<T = unknown>(
+    route: RouteDefinition | string,
+    form: FormData,
+): Promise<T> {
+    const url = typeof route === 'string' ? route : route.url;
+    const list = headers();
+    // The browser sets the multipart Content-Type with its boundary.
+    delete list['Content-Type'];
+    const response = await fetch(url, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: list,
+        body: form,
+    });
+    const body = await readJson(response);
+
+    if (!response.ok) {
+        throw failure(response.status, body, false);
+    }
+
+    return body as T;
+}
+
 async function request<T>(
     url: string,
     method: string,

@@ -555,7 +555,7 @@ const QUICK_END_MS = 700;
 const MAX_QUICK_ENDS = 6;
 
 const flatText = (text: string): string =>
-    text.trim().replace(/s+/g, ' ').toLowerCase();
+    text.trim().replace(/\s+/g, ' ').toLowerCase();
 
 /**
  * The text of a continuous recognition, from the transcripts of its results. Chrome for Android
@@ -727,4 +727,114 @@ export function listenStream(
     })();
 
     return { stop, reset: abort };
+}
+
+// ---------- a transcript next to a recording ----------
+
+export interface Transcribing {
+    /** Stops listening and gives everything heard (may be empty). */
+    stop: () => string;
+}
+
+/**
+ * True when a transcript can be made while recording: on a desktop the recogniser and the
+ * recorder share the microphone; a phone gives it to only one of them.
+ */
+export function canTranscribe(): boolean {
+    return !!recognizerClass() && !isMobileDevice();
+}
+
+/**
+ * Writes down what is said while a recording runs, for the "check it with AI" file. Best effort:
+ * when the speech service fails the transcript stays as it is and the recording goes on.
+ */
+export function transcribe(): Transcribing {
+    const Recognition = recognizerClass();
+    const done: string[] = [];
+    let current = '';
+    let active = !!Recognition;
+    let local = sttMode() === 'local';
+    let triedLocal = false;
+    let rec: Recognizer | null = null;
+    let quickEnds = 0;
+
+    function start(): void {
+        if (!active || !Recognition) {
+            return;
+        }
+
+        const r = new Recognition();
+        rec = r;
+        r.lang = 'en-US';
+        r.interimResults = true;
+        r.continuous = true;
+        r.maxAlternatives = 1;
+
+        if (local) {
+            r.processLocally = true;
+        }
+
+        let err: string | null = null;
+        const began = Date.now();
+
+        r.onresult = (e) => {
+            current = Array.from(e.results, (x) => x[0].transcript.trim())
+                .filter(Boolean)
+                .join(' ');
+        };
+        r.onerror = (e) => {
+            err = e.error;
+        };
+        r.onend = async () => {
+            // Chrome ends a "continuous" recognition after a pause: keep its text, start again.
+            if (current) {
+                done.push(current);
+                current = '';
+            }
+
+            if (!active) {
+                return;
+            }
+
+            if (err === 'network' && !local && !triedLocal) {
+                triedLocal = true;
+                local = await localSpeechReady(Recognition, () => {});
+            }
+
+            if (
+                (err && !['no-speech', 'aborted', 'network'].includes(err)) ||
+                (err === 'network' && !local) ||
+                (Date.now() - began < QUICK_END_MS &&
+                    ++quickEnds > MAX_QUICK_ENDS)
+            ) {
+                active = false;
+
+                return;
+            }
+
+            setTimeout(start, 120);
+        };
+
+        try {
+            r.start();
+        } catch {
+            active = false;
+        }
+    }
+
+    start();
+
+    return {
+        stop: () => {
+            active = false;
+
+            try {
+                rec?.stop();
+            } catch {
+                // not running
+            }
+
+            return [...done, current].filter(Boolean).join(' ').trim();
+        },
+    };
 }

@@ -15,7 +15,7 @@
 <script lang="ts">
 import { defineComponent } from 'vue';
 import { micError } from '@/utils/recognition';
-import type { Recording } from '@/utils/recording';
+import type { RecordedAudio, Recording } from '@/utils/recording';
 import { startRecording } from '@/utils/recording';
 import { toast } from '@/utils/toast';
 
@@ -88,10 +88,10 @@ export default defineComponent({
             }
         },
 
-        show(url: string): void {
+        show(audio: RecordedAudio): void {
             this.recording = null;
             this.release();
-            this.url = url;
+            this.url = audio.url;
         },
 
         release(): void {

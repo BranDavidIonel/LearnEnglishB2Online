@@ -287,5 +287,7 @@
     "Dark": "Întunecată",
     "Slate (softer)": "Gri (mai blândă)",
     "Light": "Luminoasă",
-    "Sepia (warm)": "Sepia (caldă)"
+    "Sepia (warm)": "Sepia (caldă)",
+    "You have too many recordings. Delete some old ones first.": "Ai prea multe înregistrări. Șterge mai întâi câteva vechi.",
+    "The recording is not an audio file.": "Înregistrarea nu este un fișier audio."
 }

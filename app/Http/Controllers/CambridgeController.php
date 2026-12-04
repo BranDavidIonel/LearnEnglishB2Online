@@ -47,7 +47,7 @@ class CambridgeController extends Controller
 
         return match ($paperCase) {
             CambridgePaper::Writing => Inertia::render('cambridge/Writing', $this->pages->writing($user, $examData, $testData)),
-            CambridgePaper::Speaking => Inertia::render('cambridge/Speaking', $this->pages->paper($examData, $testData, $paperCase)),
+            CambridgePaper::Speaking => Inertia::render('cambridge/Speaking', $this->pages->speaking($user, $examData, $testData)),
             default => Inertia::render('cambridge/Paper', $this->pages->paper($examData, $testData, $paperCase)),
         };
     }

@@ -70,5 +70,22 @@
     "🔊 Listen to the model": "🔊 Ascultă modelul",
     "🔴 Not yet": "🔴 Încă nu",
     "🟡 Almost ready": "🟡 Aproape pregătit",
-    "🧑‍🏫 The examiner says:": "🧑‍🏫 Examinatorul spune:"
+    "🧑‍🏫 The examiner says:": "🧑‍🏫 Examinatorul spune:",
+    "A text file with the questions and what you said, to give to Claude or ChatGPT for an assessment": "Un fișier text cu întrebările și ce ai spus, pe care îl dai lui Claude sau ChatGPT ca să te evalueze",
+    "All parts for AI review (.md, :count parts)": "Toate părțile pentru evaluare AI (.md, :count părți)",
+    "Audio": "Audio",
+    "Delete this recording? It cannot be brought back.": "Ștergi înregistrarea? Nu mai poate fi recuperată.",
+    "Every recording is saved when you stop it, and the earlier ones stay in the list below.": "Fiecare înregistrare se salvează când o oprești, iar cele de dinainte rămân în lista de mai jos.",
+    "For AI review": "Pentru evaluare AI",
+    "Recording saved ✓": "Înregistrare salvată ✓",
+    "Saved": "Salvată",
+    "Saving…": "Se salvează…",
+    "The latest recording of each part, in one file to give to Claude or ChatGPT.": "Ultima înregistrare a fiecărei părți, într-un singur fișier pe care îl dai lui Claude sau ChatGPT.",
+    "The recording could not be saved on the server. It is kept on this page: try again or download it.": "Înregistrarea nu s-a putut salva pe server. A rămas pe pagină: încearcă din nou sau descarc-o.",
+    "This browser could not convert the recording to WAV. Download the audio as it was recorded.": "Browserul nu a putut transforma înregistrarea în WAV. Descarcă audio-ul așa cum a fost înregistrat.",
+    "This recording has no transcript (speech recognition was not available), so the AI file has only the questions. Give the AI the audio file too, if it can listen.": "Înregistrarea nu are transcriere (recunoașterea vocală nu a fost disponibilă), așa că fișierul pentru AI are doar întrebările. Dă-i AI-ului și fișierul audio, dacă poate asculta.",
+    "the words are written down too": "se notează și cuvintele",
+    "↻ Try saving again": "↻ Încearcă din nou să salvezi",
+    "⚠ Not saved on the server yet": "⚠ Încă nesalvată pe server",
+    "📝 What the app heard": "📝 Ce a auzit aplicația"
 }

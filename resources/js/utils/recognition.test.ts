@@ -308,7 +308,9 @@ describe('listen on a phone', () => {
         await vi.waitFor(() => expect(last()?.started).toBe(true));
 
         expect(track.stop).toHaveBeenCalled();
-        expect(onDone).toHaveBeenCalledWith('blob:x');
+        expect(onDone).toHaveBeenCalledWith(
+            expect.objectContaining({ url: 'blob:x', mime: 'audio/webm' }),
+        );
         session.stop();
         await session.done.catch(() => {});
     });

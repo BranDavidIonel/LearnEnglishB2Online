@@ -18,6 +18,50 @@ export function canRecord(): boolean {
     );
 }
 
+/** A finished recording. */
+export interface RecordedAudio {
+    blob: Blob;
+    /** Object URL of the blob: whoever keeps it must URL.revokeObjectURL() it. */
+    url: string;
+    /** audio/webm, audio/ogg or audio/mp4 (without codecs). */
+    mime: string;
+    durationMs: number;
+}
+
+/** Voice at 48 kbit/s: clear speech, about 360 KB a minute (the server takes up to 2 MB). */
+const VOICE_BITS_PER_SECOND = 48000;
+
+/** The best audio type this browser records: Opus in WebM (Chrome), Ogg (Firefox), else MP4 (Safari). */
+function preferredType(): string | undefined {
+    const types = [
+        'audio/webm;codecs=opus',
+        'audio/ogg;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+    ];
+
+    return types.find(
+        (type) =>
+            typeof MediaRecorder.isTypeSupported === 'function' &&
+            MediaRecorder.isTypeSupported(type),
+    );
+}
+
+/** The type of a recording without its codecs; WebM audio is sometimes called video/webm. */
+export function audioType(type: string): string {
+    const bare = type.split(';')[0].trim().toLowerCase();
+
+    if (bare === 'video/webm' || bare === '') {
+        return 'audio/webm';
+    }
+
+    if (bare === 'video/mp4' || bare === 'audio/x-m4a') {
+        return 'audio/mp4';
+    }
+
+    return bare;
+}
+
 export interface Recording {
     /** Ends the recording: onDone() then receives the audio. */
     stop: () => void;
@@ -26,13 +70,14 @@ export interface Recording {
 }
 
 /**
- * Opens the microphone and records until stop(). onDone(url) receives an object URL of the audio;
- * whoever keeps it must URL.revokeObjectURL() it when it is replaced or no longer shown.
+ * Opens the microphone and records until stop() (or until maxMs, when given). onDone() receives
+ * the audio with its real type, so a download is saved as .webm / .ogg / .m4a, not as .txt.
  * Rejects when the microphone cannot be opened (blocked, missing). On a phone or tablet a
  * recogniser that is listening is stopped first (see utils/microphone.ts).
  */
 export async function startRecording(
-    onDone: (url: string) => void,
+    onDone: (audio: RecordedAudio) => void,
+    maxMs = 0,
 ): Promise<Recording> {
     let stopNow = (): void => {};
     const phone = isMobileDevice();
@@ -52,20 +97,48 @@ export async function startRecording(
         throw error;
     }
 
-    const recorder = new MediaRecorder(stream);
+    const preferred = preferredType();
+    let recorder: MediaRecorder;
+
+    try {
+        recorder = new MediaRecorder(stream, {
+            ...(preferred ? { mimeType: preferred } : {}),
+            audioBitsPerSecond: VOICE_BITS_PER_SECOND,
+        });
+    } catch {
+        recorder = new MediaRecorder(stream);
+    }
+
     const chunks: Blob[] = [];
     let keep = true;
+    let began = Date.now();
+    let limit: ReturnType<typeof setTimeout> | undefined;
 
-    recorder.ondataavailable = (e) => chunks.push(e.data);
+    recorder.ondataavailable = (e) => {
+        if (e.data.size) {
+            chunks.push(e.data);
+        }
+    };
     recorder.onstop = () => {
+        clearTimeout(limit);
         // Release the microphone: the browser stops showing it as in use.
         stream.getTracks().forEach((t) => t.stop());
 
         if (keep) {
-            onDone(URL.createObjectURL(new Blob(chunks)));
+            const mime = audioType(
+                recorder.mimeType || chunks[0]?.type || preferred || '',
+            );
+            const blob = new Blob(chunks, { type: mime });
+            onDone({
+                blob,
+                url: URL.createObjectURL(blob),
+                mime,
+                durationMs: Date.now() - began,
+            });
         }
     };
     recorder.start();
+    began = Date.now();
 
     const stop = (): void => {
         if (recorder.state === 'recording') {
@@ -81,6 +154,10 @@ export async function startRecording(
         release();
     };
     stopNow = stop;
+
+    if (maxMs > 0) {
+        limit = setTimeout(stop, maxMs);
+    }
 
     return {
         stop,

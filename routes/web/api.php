@@ -6,6 +6,7 @@ use App\Enums\Level;
 use App\Enums\SpeakingGame;
 use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\CourseController;
+use App\Http\Controllers\Api\RecordingController;
 use App\Http\Controllers\Api\SettingsController;
 use App\Http\Controllers\Api\VerbController;
 use App\Http\Controllers\Api\WordController;
@@ -46,6 +47,13 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::put('cambridge/{exam}/{test}/drafts', [ActivityController::class, 'draft'])
         ->where(['exam' => '[a-z0-9]+', 'test' => '[a-z0-9-]+'])
         ->name('cambridge.draft');
+    // Recordings of the Speaking parts (multipart upload), their audio and their deletion.
+    Route::post('cambridge/{exam}/{test}/recordings', [RecordingController::class, 'store'])
+        ->where(['exam' => '[a-z0-9]+', 'test' => '[a-z0-9-]+'])
+        ->middleware('throttle:30,1')
+        ->name('cambridge.recordings.store');
+    Route::get('recordings/{recording}/audio', [RecordingController::class, 'audio'])->whereNumber('recording')->name('recordings.audio');
+    Route::delete('recordings/{recording}', [RecordingController::class, 'destroy'])->whereNumber('recording')->name('recordings.destroy');
     Route::post('cambridge/{exam}/{test}/{paper}', [ActivityController::class, 'cambridge'])
         ->where(['exam' => '[a-z0-9]+', 'test' => '[a-z0-9-]+'])
         ->whereIn('paper', CambridgePaper::values())
