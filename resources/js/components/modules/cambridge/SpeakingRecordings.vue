@@ -74,12 +74,12 @@
                     <button
                         v-if="
                             take.id !== null &&
-                            !take.transcript &&
                             canTranscribeFile &&
                             !transcribingKey
                         "
                         type="button"
-                        class="btn small success"
+                        class="btn small"
+                        :class="{ success: !take.transcript }"
                         :title="
                             $t(
                                 'Plays the recording to the speech recognition and saves the words it hears. It takes as long as the recording.',
@@ -87,7 +87,12 @@
                         "
                         @click="transcribeTake(take)"
                     >
-                        📝 {{ $t('Transcribe') }}
+                        📝
+                        {{
+                            take.transcript
+                                ? $t('Transcribe again')
+                                : $t('Transcribe')
+                        }}
                     </button>
                     <button
                         v-if="take.unsaved && !take.unsaved.saving"

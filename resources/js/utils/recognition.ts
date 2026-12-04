@@ -888,11 +888,21 @@ export function transcribeFile(
         const ctx = new AudioContext();
         const buffer = await ctx.decodeAudioData(await audio.arrayBuffer());
         length = Math.round(buffer.duration * 1000);
-        const target = ctx.createMediaStreamDestination();
         const source = ctx.createBufferSource();
         source.buffer = buffer;
-        source.connect(target);
-        const track = target.stream.getAudioTracks()[0];
+        // Chrome ends the track a recognition was given when that recognition ends (after a
+        // pause): every new recognition gets a fresh track of the audio that is playing.
+        const tracks: MediaStreamTrack[] = [];
+        const freshTrack = (): MediaStreamTrack => {
+            const target = ctx.createMediaStreamDestination();
+            source.connect(target);
+            const track = target.stream.getAudioTracks()[0];
+            tracks.push(track);
+
+            return track;
+        };
+        // In a row, without any words between them: then the speech service is not working.
+        let failuresInARow = 0;
         let local = sttMode() === 'local';
         let triedLocal = false;
         let rec: Recognizer | null = null;
@@ -914,7 +924,7 @@ export function transcribeFile(
 
             const end = (): void => {
                 clearInterval(tick);
-                track.stop();
+                tracks.forEach((track) => track.stop());
                 void ctx.close();
                 const text = [...done, current]
                     .filter(Boolean)
@@ -948,6 +958,7 @@ export function transcribeFile(
 
                 let err: string | null = null;
                 r.onresult = (e) => {
+                    failuresInARow = 0;
                     current = Array.from(e.results, (x) =>
                         x[0].transcript.trim(),
                     )
@@ -968,13 +979,22 @@ export function transcribeFile(
                         local = await localSpeechReady(Recognition, () => {});
                     }
 
-                    if (
-                        (err &&
-                            !['no-speech', 'aborted', 'network'].includes(
-                                err,
-                            )) ||
-                        (err === 'network' && !local)
-                    ) {
+                    // Only a refused or missing service stops for good; anything else (a track
+                    // that ended, a hiccup of the service) gets a new recognition, a few times.
+                    const fatal =
+                        err !== null &&
+                        ([
+                            'not-allowed',
+                            'service-not-allowed',
+                            'language-not-supported',
+                        ].includes(err) ||
+                            (err === 'network' && !local));
+
+                    if (err && err !== 'no-speech' && err !== 'aborted') {
+                        failuresInARow++;
+                    }
+
+                    if (fatal || failuresInARow > 5) {
                         failure = err;
                         finished = true;
                     }
@@ -987,11 +1007,15 @@ export function transcribeFile(
                 };
 
                 try {
-                    r.start(track);
+                    r.start(freshTrack());
                 } catch {
-                    failure = 'start-failed';
-                    finished = true;
-                    end();
+                    if (++failuresInARow > 5) {
+                        failure = 'start-failed';
+                        finished = true;
+                        end();
+                    } else {
+                        setTimeout(run, 300);
+                    }
                 }
             };
 
