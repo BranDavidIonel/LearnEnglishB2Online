@@ -37,6 +37,7 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::post('verbs/forget', [VerbController::class, 'forget'])->name('verbs.forget');
 
     Route::post('xp', [ActivityController::class, 'xp'])->name('xp.store');
+    Route::post('videos/watched', [ActivityController::class, 'video'])->name('videos.watched');
     Route::post('mistakes', [ActivityController::class, 'mistakes'])->name('mistakes.update');
     Route::post('speaking/spoken', [ActivityController::class, 'spoken'])->name('speaking.spoken');
     Route::post('speaking/conversations', [ActivityController::class, 'conversation'])->name('speaking.conversation');

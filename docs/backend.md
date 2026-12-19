@@ -223,6 +223,7 @@ Word and verb functions take one item or a list (bulk: "mark all as known", sort
 | `forgetVerb(verbs)` | `POST /api/verbs/forget` `{verbs}` | `{verbs}` |
 | `addMistake(keys)`, `clearMistake(keys)`, `updateMistakes({add, clear})` | `POST /api/mistakes` `{add?, clear?}` | `{added, cleared, mistakes: count}` |
 | `addXp(amount)` | `POST /api/xp` `{amount: 0..100}` | `{xp}` |
+| `watchedVideo(minutes)` | `POST /api/videos/watched` `{minutes: 1..60}` | `{xp}` (2 XP a minute) |
 | `countSpoken(count = 1, xpEach = 2)` | `POST /api/speaking/spoken` `{count, xp: 2\|3}` | `{xp, said}` |
 | `recordConversation(scenario, score)` | `POST /api/speaking/conversations` `{scenario, score}` | `{first, xp, best}` |
 | `speakRecord(game, value)` | `POST /api/speaking/records/{pairs\|sprint}` `{value}` | `{record, best}` |
@@ -250,4 +251,4 @@ Resources (`app/Http/Resources`, reuse them in page controllers): `UnitResource`
 What the original pages did with several calls stays several calls, sent in order by `send()`:
 practice = `completeStep(unit, 'practice')` + `addXp(right × 2)` + `updateMistakes(…)`; unit test =
 `updateMistakes(…)` + `recordUnitTest`; mistakes review = `clearMistake(right)` + `addXp(right × 2)`;
-games = `gameRecord` + `addXp`; speaking games = `speakRecord` + `addXp`.
+games = `gameRecord` + `addXp`; speaking games = `speakRecord` + `addXp`; a video = `watchedVideo(minutes)`, the minutes the learner notes under the player when they stop.

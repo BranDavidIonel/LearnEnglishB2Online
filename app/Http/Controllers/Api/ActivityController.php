@@ -11,6 +11,7 @@ use App\Http\Requests\Api\ConversationRequest;
 use App\Http\Requests\Api\MistakesRequest;
 use App\Http\Requests\Api\RecordRequest;
 use App\Http\Requests\Api\SpokenRequest;
+use App\Http\Requests\Api\VideoRequest;
 use App\Http\Requests\Api\XpRequest;
 use App\Services\Progress\CambridgeService;
 use App\Services\Progress\GameService;
@@ -19,7 +20,7 @@ use App\Services\Progress\SpeakingService;
 use App\Services\Progress\XpService;
 use Illuminate\Http\JsonResponse;
 
-/** XP of activities, my mistakes, the speaking practice, the games and the Cambridge mocks. */
+/** XP of activities and videos, my mistakes, the speaking practice, the games and the Cambridge mocks. */
 class ActivityController extends ApiController
 {
     public function xp(XpRequest $request, XpService $xp): JsonResponse
@@ -27,6 +28,15 @@ class ActivityController extends ApiController
         $xp->award($this->learner($request), $request->integer('amount'));
 
         return $this->changed($request, ['xp' => $request->integer('amount')]);
+    }
+
+    /** A video watched: the minutes the learner noted, each worth config('learning.xp.video_minute') XP for today. */
+    public function video(VideoRequest $request, XpService $xp): JsonResponse
+    {
+        $amount = $request->integer('minutes') * (int) config('learning.xp.video_minute');
+        $xp->award($this->learner($request), $amount);
+
+        return $this->changed($request, ['xp' => $amount]);
     }
 
     public function mistakes(MistakesRequest $request, MistakeService $mistakes): JsonResponse

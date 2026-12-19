@@ -17,6 +17,17 @@ it('adds the XP of an activity, within limits', function () {
     $this->postJson(route('api.xp.store'), ['amount' => 'ten'])->assertJsonValidationErrors('amount');
 });
 
+it('gives 2 XP a minute for a video watched, from 1 to 60 minutes at a time', function () {
+    $this->postJson(route('api.videos.watched'), ['minutes' => 7])->assertOk()->assertJsonPath('xp', 14)->assertJsonPath('learner.xp', 14);
+    $this->postJson(route('api.videos.watched'), ['minutes' => 60])->assertOk()->assertJsonPath('xp', 120)->assertJsonPath('learner.xp', 134);
+
+    expect($this->user->dailyXp()->sole()->xp)->toBe(134);
+
+    $this->postJson(route('api.videos.watched'), ['minutes' => 0])->assertJsonValidationErrors('minutes');
+    $this->postJson(route('api.videos.watched'), ['minutes' => 61])->assertJsonValidationErrors('minutes');
+    $this->postJson(route('api.videos.watched'), [])->assertJsonValidationErrors('minutes');
+});
+
 it('adds and clears mistakes', function () {
     $this->postJson(route('api.mistakes.update'), ['add' => ['a1-u01:3', 'a1-u01:t1', 'a1-u01:r0']])
         ->assertOk()

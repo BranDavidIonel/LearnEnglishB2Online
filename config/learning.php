@@ -105,6 +105,9 @@ return [
         'conversation_first' => 15,
         'conversation_again' => 5,
         'activity_max' => 100,
+        // A video watched: XP per minute the learner says they watched, at most this many minutes at a time.
+        'video_minute' => 2,
+        'video_minutes_max' => 60,
     ],
 
 ];

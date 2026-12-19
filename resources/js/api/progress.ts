@@ -15,6 +15,7 @@ import * as settings from '@/routes/api/settings';
 import * as speaking from '@/routes/api/speaking';
 import * as units from '@/routes/api/units';
 import * as verbs from '@/routes/api/verbs';
+import * as videos from '@/routes/api/videos';
 import * as words from '@/routes/api/words';
 import * as xp from '@/routes/api/xp';
 import type {
@@ -190,6 +191,11 @@ export function clearMistake(key: string | string[]): Promise<MistakesAnswer> {
 /** XP of an activity whose amount the page works out (0..100): games, sort batches, drills, practice answers. */
 export function addXp(amount: number): Promise<XpAnswer> {
     return send<XpAnswer>(xp.store(), { amount });
+}
+
+/** Minutes of a video watched, noted by the learner: 2 XP a minute, 1 to 60 minutes at a time. */
+export function watchedVideo(minutes: number): Promise<XpAnswer> {
+    return send<XpAnswer>(videos.watched(), { minutes });
 }
 
 /** Sentences said well enough: `xpEach` is 2 (3 for an answer to an interview question). */

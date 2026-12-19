@@ -125,6 +125,20 @@
 .video-card .row {
     margin-top: 10px;
 }
+.video-minutes {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.video-minutes .row {
+    gap: 8px;
+}
+.video-minutes .input {
+    width: 7em;
+}
+.video-minutes p {
+    margin: 6px 0 0;
+}
 .vcard {
     max-width: 520px;
     margin: 0 auto;
