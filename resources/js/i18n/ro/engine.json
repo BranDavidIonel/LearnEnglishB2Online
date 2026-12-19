@@ -45,11 +45,15 @@
     "The phone couldn't reach Google's speech recognition service. Check the internet connection and that the Google app is installed, enabled and up to date — or use the recording below.": "Telefonul nu a putut contacta serviciul Google de recunoaștere a vocii. Verifică conexiunea la internet și dacă aplicația Google este instalată, activată și actualizată — sau folosește înregistrarea de mai jos.",
     "This browser doesn't allow speech recognition here. On a phone, use Google Chrome, with the Google app installed and up to date.": "Browserul acesta nu permite recunoașterea vocii aici. Pe telefon, folosește Google Chrome, cu aplicația Google instalată și actualizată.",
     "No English words were heard. Speak right after the beep, clearly and close to the phone.": "Nu am prins cuvinte în engleză. Vorbește imediat după semnalul sonor, clar și aproape de telefon.",
-    "Stopped watching? Write how many minutes you watched:": "Te-ai oprit? Scrie câte minute ai urmărit:",
+    "Minutes you watched:": "Minute urmărite:",
     "minutes": "minute",
     "Add :xp XP ⚡": "Adaugă :xp XP ⚡",
     ":minutes min watched today with this video · +:xp XP ⚡": ":minutes min urmărite azi cu acest video · +:xp XP ⚡",
-    ":xp XP for every minute, up to :max minutes at a time.": ":xp XP pentru fiecare minut, cel mult :max minute o dată.",
+    "The minutes are filled in when you stop the video. :xp XP for every minute, up to :max minutes at a time.": "Minutele se completează singure când oprești video-ul. :xp XP pentru fiecare minut, cel mult :max minute o dată.",
     "Write a number of minutes from 1 to :max.": "Scrie un număr de minute de la 1 la :max.",
-    "The minutes were not saved. Check the connection and try again.": "Minutele nu s-au salvat. Verifică conexiunea și încearcă din nou."
+    "The minutes were not saved. Check the connection and try again.": "Minutele nu s-au salvat. Verifică conexiunea și încearcă din nou.",
+    "⏱️ Counting while the video plays…": "⏱️ Se numără cât timp rulează video-ul…",
+    "⏱️ From opening YouTube until you came back: :time. Change it if it is not right.": "⏱️ De când ai deschis YouTube până te-ai întors: :time. Schimbă dacă nu e corect.",
+    "⏱️ Played from play to stop: :time. Change it if it is not right.": "⏱️ A rulat de la play până la stop: :time. Schimbă dacă nu e corect.",
+    "Video saved: :minutes min · +:xp XP ⚡": "Video salvat: :minutes min · +:xp XP ⚡"
 }

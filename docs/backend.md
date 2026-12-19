@@ -251,4 +251,4 @@ Resources (`app/Http/Resources`, reuse them in page controllers): `UnitResource`
 What the original pages did with several calls stays several calls, sent in order by `send()`:
 practice = `completeStep(unit, 'practice')` + `addXp(right × 2)` + `updateMistakes(…)`; unit test =
 `updateMistakes(…)` + `recordUnitTest`; mistakes review = `clearMistake(right)` + `addXp(right × 2)`;
-games = `gameRecord` + `addXp`; speaking games = `speakRecord` + `addXp`; a video = `watchedVideo(minutes)`, the minutes the learner notes under the player when they stop.
+games = `gameRecord` + `addXp`; speaking games = `speakRecord` + `addXp`; a video = `watchedVideo(minutes)`: VideoCard times the embedded player from play to pause or end (its state comes through the YouTube IFrame messages, `enablejsapi=1`, utils/videoTime.ts) and fills in the minutes, which the learner can change; minutes counted and not saved are saved when the card closes.
