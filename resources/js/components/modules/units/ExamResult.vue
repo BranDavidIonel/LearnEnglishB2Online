@@ -10,7 +10,7 @@
                   })
                 : $t('Not passed yet — but now you know exactly what to review')
         "
-        :lines="[line]"
+        :lines="xp ? [line, xp] : [line]"
     >
         <div class="exam-units">
             <Link
@@ -107,6 +107,12 @@ export default defineComponent({
                 this.units.find((unit) => unit.id === this.answer.weak[0]) ??
                 null
             );
+        },
+
+        xp(): string {
+            return this.answer.xp
+                ? this.$t('+:xp XP ⚡ for today', { xp: this.answer.xp })
+                : '';
         },
 
         line(): string {

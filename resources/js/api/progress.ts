@@ -66,7 +66,7 @@ export function completeStep(
     return send<StepAnswer>(units.step(unit), { step });
 }
 
-/** A unit test (score 0..1): passed from 80%, 30 XP the first time, 10 after. */
+/** A unit test (score 0..1): passed from 60%, 30 XP the first time, 10 after, 5 when failed. */
 export function recordUnitTest(
     unit: string,
     score: number,
@@ -75,8 +75,8 @@ export function recordUnitTest(
 }
 
 /**
- * A level exam from its answers. Passed from 80% (150 XP the first time, 20 after);
- * failed, the units under 60% go back to review.
+ * A level exam from its answers. Passed from 60% (150 XP the first time, 20 after);
+ * failed (10 XP), the units under 60% go back to review.
  */
 export function recordExam(
     level: LevelId,

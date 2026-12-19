@@ -48,7 +48,7 @@ it('builds an exam with three questions of every unit, no "match" exercise', fun
     }
 });
 
-it('passes an exam from 80%: 150 XP the first time, 20 after', function () {
+it('passes an exam from 60%: 150 XP the first time, 20 after', function () {
     $first = $this->exams->recordExam($this->user, 'a1', a1ExamAnswers(['a1-u01' => 1, 'a1-u02' => 1, 'a1-u03' => 2]));
 
     expect($first['score'])->toEqualWithDelta(25 / 30, 1e-12)
@@ -65,13 +65,14 @@ it('passes an exam from 80%: 150 XP the first time, 20 after', function () {
         ->and(app(XpService::class)->total($this->user))->toBe(170);
 });
 
-it('sends the weak units back to review when the exam is failed', function () {
-    $result = $this->exams->recordExam($this->user, 'a1', a1ExamAnswers(['a1-u02' => 1, 'a1-u05' => 0, 'a1-u06' => 0, 'a1-u07' => 2]));
+it('sends the weak units back to review when the exam is failed, and still gives 10 XP', function () {
+    $result = $this->exams->recordExam($this->user, 'a1', a1ExamAnswers(['a1-u01' => 2, 'a1-u02' => 1, 'a1-u03' => 1, 'a1-u04' => 1, 'a1-u05' => 0, 'a1-u06' => 0, 'a1-u07' => 2]));
 
-    expect($result)->toMatchArray(['passed' => false, 'first' => false, 'xp' => 0, 'weak' => ['a1-u02', 'a1-u05', 'a1-u06']])
-        ->and($this->user->unitProgress()->where('review', true)->pluck('unit')->sort()->values()->all())->toBe(['a1-u02', 'a1-u05', 'a1-u06'])
+    expect($result['score'])->toEqualWithDelta(16 / 30, 1e-12)
+        ->and($result)->toMatchArray(['passed' => false, 'first' => false, 'xp' => 10, 'weak' => ['a1-u02', 'a1-u03', 'a1-u04', 'a1-u05', 'a1-u06']])
+        ->and($this->user->unitProgress()->where('review', true)->pluck('unit')->sort()->values()->all())->toBe(['a1-u02', 'a1-u03', 'a1-u04', 'a1-u05', 'a1-u06'])
         ->and($this->user->examResults()->sole()->passed)->toBeFalse()
-        ->and($this->user->profile()->exists())->toBeFalse();
+        ->and(app(XpService::class)->today($this->user))->toBe(10);
 });
 
 it('clears every review of the level when the exam is passed', function () {

@@ -10,7 +10,7 @@ Conventions used everywhere below:
 - **Days** are the learner's local calendar days (app timezone `Europe/Bucharest`), written `Y-m-d`.
   The original kept review days as day numbers (days since 1970-01-01); the database keeps dates
   and `progress:import` / `progress:export` convert (`App\Services\Progress\Calendar`).
-- **Scores** are fractions: `0.8` = 80%.
+- **Scores** are fractions: `0.6` = 60%.
 - **Content ids**: units `a1-u01`, levels `a1`…`b2`, words by their English text (`"how are you?"`),
   verbs by their base form (`"be"`), Cambridge exams `pet` / `fce` and tests `pet-test1`.
 - Content arrays keep the keys of the JSON files (`titleRo`, `exRo`, `testItems`…).
@@ -109,12 +109,12 @@ the browser. Order and rules: `docs/content/SCHEMA.md`, "Glossary".
 **UnitService**:
 
 - `completeStep($user, $unit, UnitStep)` — marks the step; vocab adds the unit's core words to the deck (box 0, due today, existing ones untouched); 10 XP the first time, practice 0. → `{first, xp, unit}`.
-- `recordUnitTest($user, $unit, $score)` — tries + 1, best kept; from 80%: passed, out of review, 30 XP first time / 10 after. → `{passed, first, xp, unit}`.
+- `recordUnitTest($user, $unit, $score)` — tries + 1, best kept; from 60%: passed, out of review, 30 XP first time / 10 after; below, 5 XP. → `{passed, first, xp, unit}`.
 
 **ExamService**:
 
 - `buildExam($level)` — 3 random exercises of each unit, no `match` type, unit after unit: `[{ex, unit, key "<unit>:<index>"}]` (shuffle on the page, like the original).
-- `recordExam($user, $level, [{unit, correct}])` — score; tries, best, last day; weak units (< 60%) go to review when failed; passed (≥ 80%): every unit of the level out of review, 150 XP first time / 20 after. → `{score, passed, first, xp, weak, byUnit}`.
+- `recordExam($user, $level, [{unit, correct}])` — score; tries, best, last day; weak units (< 60%) go to review when failed; passed (≥ 60%): every unit of the level out of review, 150 XP first time / 20 after; failed, 10 XP. → `{score, passed, first, xp, weak, byUnit}`.
 
 **PlacementService**:
 

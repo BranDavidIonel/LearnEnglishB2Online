@@ -7,7 +7,7 @@
         :text="
             reason === 'locked'
                 ? $t(
-                      'Finish the previous unit first (its test with at least 80%).',
+                      'Finish the previous unit first (its test with at least 60%).',
                   )
                 : ''
         "

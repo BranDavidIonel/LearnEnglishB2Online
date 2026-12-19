@@ -39,11 +39,11 @@ return [
 
     /*
     | The numbers of the rules (ported from the original app, keep them in sync with
-    | docs/backend.md). Scores are fractions: 0.8 = 80%.
+    | docs/backend.md). Scores are fractions: 0.6 = 60%.
     */
     'rules' => [
-        // A unit test or a level exam is passed from 80%.
-        'pass' => 0.8,
+        // A unit test or a level exam is passed from 60%.
+        'pass' => 0.6,
         // A level of the placement test counts as known from 75%.
         'placement_pass' => 0.75,
         // A unit with less than 60% of its questions right in a failed level exam goes back to review.
@@ -93,8 +93,11 @@ return [
         'practice_step' => 0,
         'unit_test_first' => 30,
         'unit_test_again' => 10,
+        // A failed test still counts for the day: the work was done.
+        'unit_test_failed' => 5,
         'exam_first' => 150,
         'exam_again' => 20,
+        'exam_failed' => 10,
         'placement' => 20,
         'cambridge_marked' => 40,
         'cambridge_rated' => 20,

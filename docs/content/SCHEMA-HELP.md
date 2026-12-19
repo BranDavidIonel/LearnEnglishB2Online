@@ -56,7 +56,7 @@ The page is put together by `App\Services\Help\HelpPage`.
 - **`link`** is the part of the app a line of the plan opens: `flashcards`, `words`, `learn`,
   `speaking`, `mistakes`, `cambridge`, `grammar` or `progress`. Every line of the plan has one.
 - **`minutes`** (daily steps only) are whole numbers; the page adds them up.
-- The numbers the plan mentions in its texts (20 words a batch, 80% to pass, 70% in a mock) are
+- The numbers the plan mentions in its texts (20 words a batch, 60% to pass, 70% in a mock) are
   the rules of `config/learning.php`: change both together. The page itself shows the learner's
   vocabulary towards B1 and B2 and the days left at one batch of new words a day.
 

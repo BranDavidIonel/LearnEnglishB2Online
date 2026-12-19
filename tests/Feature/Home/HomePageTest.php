@@ -18,7 +18,7 @@ it('welcomes a learner who has done nothing yet', function () {
         ->where('next.kind', 'welcome')
         ->where('next.unit.id', 'a1-u01')
         ->where('next.level.id', 'a1')
-        ->where('passMark', 0.8)
+        ->where('passMark', 0.6)
         ->where('counts.placement', false)
         ->where('counts.verbs.learned', 0)
         ->where('wordsToLearn.level', ['id' => 'a1', 'name' => 'A1', 'color' => '#22c55e'])

@@ -102,7 +102,7 @@
     ],
     "shortDayRo": "**Zi plină?** Varianta de 10 minute: doar flashcards și cele 20 de cuvinte noi. Păstrezi seria de zile și nu pierzi ce ai învățat.",
     "weekly": [
-      { "emoji": "✅", "titleRo": "Testul unității", "textRo": "La sfârșitul săptămânii dă testul unității. Se trece de la 80%; dacă nu treci, reia pașii unde ai greșit, nu testul.", "link": "learn" },
+      { "emoji": "✅", "titleRo": "Testul unității", "textRo": "La sfârșitul săptămânii dă testul unității. Se trece de la 60%; dacă nu treci, reia pașii unde ai greșit, nu testul.", "link": "learn" },
       { "emoji": "📝", "titleRo": "O probă Cambridge", "textRo": "În weekend, o probă de Reading sau de Listening din testele PET, cu ceasul pornit. Te obișnuiești cu formatul și cu timpul.", "link": "cambridge" },
       { "emoji": "✍️", "titleRo": "Un text scris", "textRo": "Un e-mail de vreo 100 de cuvinte (proba Writing din PET are întrebări și un răspuns-model). Scrie-l întâi singur, apoi compară.", "link": "cambridge" },
       { "emoji": "📐", "titleRo": "Recapitulează gramatica", "textRo": "Recitește lecția de gramatică a săptămânii și uită-te la videoclipul unității, cu subtitrare în engleză.", "link": "grammar" }

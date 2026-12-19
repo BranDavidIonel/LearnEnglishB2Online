@@ -25,7 +25,7 @@ This is the Laravel rewrite of an earlier local version (plain JavaScript and No
 
 ## What's inside
 
-- **A1 → B2 course:** 40 units, 10 per level. Each has new words, grammar explained in Romanian, a dialogue, exercises, a reading text and a final test. Half of each test is new questions — the same grammar and words in sentences you haven't seen in the unit — so it checks understanding, not memory. A unit test is passed from 80%; a failed level exam sends the weak units back to review.
+- **A1 → B2 course:** 40 units, 10 per level. Each has new words, grammar explained in Romanian, a dialogue, exercises, a reading text and a final test. Half of each test is new questions — the same grammar and words in sentences you haven't seen in the unit — so it checks understanding, not memory. A unit test is passed from 60% (a failed one still gives a little XP for the day); a failed level exam sends the weak units back to review.
 - **Content:** about 4,600 words (a CEFR-sized vocabulary: ~750 by the end of A1, ~1,650 by A2, ~3,150 by B1, ~4,650 by B2), 960 exercises of 6 types (multiple choice, fill the gap, word order, translation, dictation, matching pairs), 480 new test questions and 40 recommended videos (one per unit, each with a presenter on camera).
 - **Placement test** at the start, so you can skip what you already know. The words of the skipped levels can be checked quickly or marked as known.
 - **Speaking:**

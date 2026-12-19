@@ -43,8 +43,8 @@ class UnitService
     }
 
     /**
-     * Records a unit test (score 0..1). From 80% the unit is passed (and leaves review):
-     * 30 XP the first time it is passed, 10 XP after that; below, no XP.
+     * Records a unit test (score 0..1). From 60% the unit is passed (and leaves review):
+     * 30 XP the first time it is passed, 10 XP after that; below, 5 XP for the work done.
      *
      * @return array{passed: bool, first: bool, xp: int, unit: UnitProgress}
      */
@@ -55,7 +55,7 @@ class UnitService
         $unit->best = max($unit->best, $score);
         $passed = $score >= (float) config('learning.rules.pass');
         $first = $passed && ! $unit->passed;
-        $xp = 0;
+        $xp = (int) config('learning.xp.unit_test_failed');
 
         if ($passed) {
             $unit->passed = true;

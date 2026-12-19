@@ -76,6 +76,7 @@ it('records a unit test and opens the next unit', function () {
     $this->postJson(route('api.units.test', 'a1-u01'), ['score' => 0.5])
         ->assertOk()
         ->assertJsonPath('passed', false)
+        ->assertJsonPath('xp', 5)
         ->assertJsonPath('next.unlocked', false);
 
     $this->postJson(route('api.units.test', 'a1-u01'), ['score' => 0.9])
@@ -88,7 +89,7 @@ it('records a unit test and opens the next unit', function () {
         ->assertJsonPath('next.id', 'a1-u02')
         ->assertJsonPath('next.unlocked', true)
         ->assertJsonPath('review', [])
-        ->assertJsonPath('learner.xp', 30);
+        ->assertJsonPath('learner.xp', 35);
 
     $this->postJson(route('api.units.test', 'a1-u01'), ['score' => 1.2])->assertJsonValidationErrors('score');
     $this->postJson(route('api.units.test', 'b2-u10'), ['score' => 1])->assertJsonPath('next', null);

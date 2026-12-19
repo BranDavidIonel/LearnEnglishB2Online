@@ -8,7 +8,7 @@ use Illuminate\Support\Arr;
 
 /**
  * The level exams (original buildExam and recordExam): three questions from every unit
- * of the level, 80% to pass. A failed exam sends the units answered badly (less than 60%
+ * of the level, 60% to pass. A failed exam sends the units answered badly (less than 60%
  * right) back to review; a passed one clears every review of the level.
  */
 class ExamService
@@ -47,7 +47,7 @@ class ExamService
 
     /**
      * Records an exam from its answers ([{unit, correct}]). Passing gives 150 XP the first
-     * time and 20 XP after that.
+     * time and 20 XP after that; a failed exam gives 10 XP for the work done.
      *
      * @param  list<array{unit: string, correct: bool}>  $results
      * @return array{score: float, passed: bool, first: bool, xp: int, weak: list<string>, byUnit: array<string, array{ok: int, n: int}>}
@@ -64,7 +64,7 @@ class ExamService
         $passed = $score >= (float) config('learning.rules.pass');
         $first = $passed && ! $exam->passed;
         $weak = $this->weakUnits($user, $levelId, $byUnit, $passed);
-        $xp = 0;
+        $xp = (int) config('learning.xp.exam_failed');
 
         if ($passed) {
             $exam->passed = true;

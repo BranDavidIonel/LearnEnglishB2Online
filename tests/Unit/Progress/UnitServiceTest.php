@@ -55,11 +55,11 @@ it('keeps the words already in the deck as they are', function () {
         ->and($this->user->wordReviews()->count())->toBe(count($vocab));
 });
 
-it('passes a unit test from 80%: 30 XP the first time, 10 after, none below', function () {
-    $failed = $this->units->recordUnitTest($this->user, 'a1-u01', 0.79);
-    expect($failed)->toMatchArray(['passed' => false, 'first' => false, 'xp' => 0]);
+it('passes a unit test from 60%: 30 XP the first time, 10 after, 5 below', function () {
+    $failed = $this->units->recordUnitTest($this->user, 'a1-u01', 0.59);
+    expect($failed)->toMatchArray(['passed' => false, 'first' => false, 'xp' => 5]);
 
-    $passed = $this->units->recordUnitTest($this->user, 'a1-u01', 0.8);
+    $passed = $this->units->recordUnitTest($this->user, 'a1-u01', 0.6);
     expect($passed)->toMatchArray(['passed' => true, 'first' => true, 'xp' => 30]);
 
     $again = $this->units->recordUnitTest($this->user, 'a1-u01', 0.95);
@@ -69,7 +69,8 @@ it('passes a unit test from 80%: 30 XP the first time, 10 after, none below', fu
     expect($unit->tries)->toBe(3)
         ->and($unit->best)->toBe(0.95)
         ->and($unit->passed)->toBeTrue()
-        ->and($this->xp->total($this->user))->toBe(40);
+        ->and($this->xp->total($this->user))->toBe(45)
+        ->and($this->xp->today($this->user))->toBe(45);
 });
 
 it('keeps the best score and the pass after a worse test, and takes a unit out of review when passed', function () {

@@ -190,6 +190,12 @@ export default defineComponent({
                 );
             }
 
+            if (this.answer?.xp) {
+                lines.push(
+                    this.$t('+:xp XP ⚡ for today', { xp: this.answer.xp }),
+                );
+            }
+
             lines.push(
                 this.answer?.passed
                     ? this.$t("You've unlocked the next step.")

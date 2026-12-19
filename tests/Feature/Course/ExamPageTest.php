@@ -48,7 +48,7 @@ it('builds the exam of an open level: three questions from every unit', function
             && preg_match('/^a1-u\d{2}:\d+$/', $item['key']) === 1
             && $item['ex'] === app(ContentRepository::class)->unit($item['unit'])['exercises'][(int) explode(':', $item['key'])[1]]))
         ->where('next', ['name' => 'A2', 'firstUnit' => 'a2-u01'])
-        ->where('passMark', 0.8));
+        ->where('passMark', 0.6));
 });
 
 it('shows a locked level without questions', function () {
@@ -59,11 +59,11 @@ it('shows a locked level without questions', function () {
 });
 
 it('asks for the units in review first after a failed exam', function () {
-    $this->postJson(route('api.exams.store', 'a1'), ['results' => examPageAnswers([2, 3, 4])]);
+    $this->postJson(route('api.exams.store', 'a1'), ['results' => examPageAnswers([2, 3, 4, 5, 6])]);
 
     $this->get(route('exams.show', 'a1'))->assertInertia(fn (Assert $page) => $page
         ->where('state', 'review')
-        ->where('review', ['a1-u02', 'a1-u03', 'a1-u04'])
+        ->where('review', ['a1-u02', 'a1-u03', 'a1-u04', 'a1-u05', 'a1-u06'])
         ->where('exam.tries', 1)
         ->where('exam.passed', false)
         ->where('items', []));

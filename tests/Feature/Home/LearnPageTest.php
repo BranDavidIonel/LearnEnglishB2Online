@@ -16,7 +16,7 @@ it('opens the first level and its first unit to a new learner', function () {
     $this->actingAs($this->user)->get(route('learn'))->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Learn')
         ->where('batch', 20)
-        ->where('passMark', 0.8)
+        ->where('passMark', 0.6)
         ->has('levels', 4)
         ->where('levels.0.level.id', 'a1')
         ->where('levels.0.level.unlocked', true)

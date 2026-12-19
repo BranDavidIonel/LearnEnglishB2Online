@@ -33,7 +33,7 @@ it('shows the overview of a unit', function () {
         ->where('bank.total', count($this->unit['bank']))
         ->where('bank.new', count($this->unit['bank']))
         ->where('rolePlay', null)
-        ->where('passMark', 0.8)
+        ->where('passMark', 0.6)
         ->missing('unit.vocab'));
 });
 

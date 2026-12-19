@@ -30,7 +30,7 @@
     "Done ✓ — next: Exercises →": "Gata ✓ — mai departe: Exerciții →",
     "Excellent! :pct% 🎉": "Excelent! :pct% 🎉",
     "Find out where to start": "Află de unde să pornești",
-    "Finish the previous unit first (its test with at least 80%).": "Termină întâi unitatea anterioară (testul cu minimum 80%).",
+    "Finish the previous unit first (its test with at least 60%).": "Termină întâi unitatea anterioară (testul cu minimum 60%).",
     "First pass the :level level exam or take the placement test.": "Treci întâi examenul :level sau fă testul de nivel.",
     "Got it ✓ — next: Dialogue →": "Am înțeles ✓ — mai departe: Dialog →",
     "How good is your English right now?": "Cât de bine știi engleză acum?",
@@ -123,5 +123,6 @@
     "🧭 Placement test": "🧭 Test de nivel",
     "🩹 My mistakes": "🩹 Greșelile mele",
     ":level level exam [intro]": "Examen final :level",
-    ":level level exam [session]": "Examen :level"
+    ":level level exam [session]": "Examen :level",
+    "+:xp XP ⚡ for today": "+:xp XP ⚡ pentru azi"
 }
